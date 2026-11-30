@@ -60,7 +60,7 @@
           "general": true
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "colorectal",
