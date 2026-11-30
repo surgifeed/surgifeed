@@ -81,3 +81,6 @@ table.cmp th{background:#f1eee7;color:var(--navy);font-weight:600;width:130px}
  button,.btn{min-height:44px}
 }
 @media print{.top,.bottom,.foot,.actions,#toast{display:none}body{background:#fff}}
+.tag.rd{background:#e8eef8;color:#14274a}
+.chk{display:inline-flex;gap:8px;align-items:center;padding:4px 0}
+.box input[type=email]{padding:10px;border:1px solid var(--hair);border-radius:8px;font:inherit}

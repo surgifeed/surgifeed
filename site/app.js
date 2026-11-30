@@ -87,6 +87,7 @@ function tagsHTML(e) {
   let t = "";
   if (e.retracted) t += '<span class="tag ret">Retracted</span>';
   t += `<span class="tag">${esc(e.st || e.study_type || "Article")}</span>`;
+  if (window.SFAcct && SFAcct.isRead(e.p || e.pmid)) t += '<span class="tag rd">Read</span>';
   t += (e.oa) ? '<span class="tag oa">Open access</span>' : '<span class="tag">Subscription</span>';
   return t;
 }
@@ -215,7 +216,7 @@ function specPage(id, params) {
   $("#f-st").onchange = e => { f.st = e.target.value; render(true); };
   $("#f-reset").onclick = () => { f.oa = false; f.j = ""; f.per = "all"; f.st = ""; $("#f-oa").checked = false; $("#f-j").value = ""; $("#f-per").value = "all"; $("#f-st").value = ""; render(true); };
   $("#more").onclick = () => render(false);
-  $("#follow").onclick = e => { let fl = follows() || []; if (fl.includes(id)) fl = fl.filter(x => x !== id); else fl.push(id); LS.set("follow", fl); const on = fl.includes(id); e.target.classList.toggle("on", on); e.target.textContent = on ? "Following" : "Follow on home page"; toast(on ? "You will see " + sp.short + " on the home page" : "Unfollowed"); };
+  $("#follow").onclick = e => { let fl = follows() || []; if (fl.includes(id)) fl = fl.filter(x => x !== id); else fl.push(id); LS.set("follow", fl); if (window.SFAcct) SFAcct.setFollows(fl); newCount(); const on = fl.includes(id); e.target.classList.toggle("on", on); e.target.textContent = on ? "Following" : "Follow on home page"; toast(on ? "You will see " + sp.short + " on the home page" : "Unfollowed"); };
   bindCards($("#main")); render(true);
 }
 
@@ -236,6 +237,7 @@ async function articlePage(key, pmid) {
   view('<p class="muted pad">Loading…</p>', "home");
   const a = await getArticle(key, pmid);
   if (!a) return view('<h1>Paper not found</h1><p>It may not be in the current data, and it is not saved offline. <a href="#/">Go home</a>.</p>', "home");
+  if (window.SFAcct) SFAcct.mark(a, key, "read");
   const rec = await DB.get(pmid).catch(() => null);
   const inC = Basket.has("compare", pmid), inS = Basket.has("slides", pmid);
   const ftOK = a.fulltext_ok && S.cfg.features.fulltext;
@@ -574,6 +576,64 @@ function aboutPage() {
 }
 function notFound() { view('<h1>Page not found</h1><p><a href="#/">Go home</a></p>', "home"); }
 
+
+/* ---------- accounts and notifications ---------- */
+async function startAccounts() {
+  try {
+    await import("./account.js");
+    SFAcct.isRead = pm => { const r = SFAcct.readingList().find(x => x.pmid === String(pm)); return !!r && r.status === "read"; };
+    SFAcct.on(() => { newCount(); if (/^#\/account/.test(location.hash)) accountPage(); });
+    $$("#nav-acct, .acct-m").forEach(x => x.hidden = false);
+    await Promise.race([SFAcct.init(S.cfg.firebase), new Promise(r => setTimeout(r, 6000))]);
+  } catch (e) { console.warn("accounts unavailable", e); }
+  newCount();
+}
+function maxDate() { return S.search.reduce((m, e) => e.d > m ? e.d : m, ""); }
+function newPapers() {
+  const fol = follows() || []; if (!fol.length) return [];
+  const seen = window.SFAcct ? SFAcct.lastSeen() : LS.get("lastSeen", 0);
+  if (!seen) return [];
+  return S.search.filter(e => e.ad && Date.parse(e.ad) > seen && e.ad > "2001" && e.s.some(s => fol.includes(s)));
+}
+function newCount() { const n = newPapers().length; const el = $("#b-new"); if (el) { el.hidden = !n; el.textContent = n; } }
+async function markSeen() { const t = Date.now(); LS.set("lastSeen", t); if (window.SFAcct) await SFAcct.setSeen(t); newCount(); }
+async function accountPage() {
+  if (!window.SFAcct) return view('<h1>Account</h1><p class="muted">Accounts are not available right now. Everything else works without signing in.</p>', "account");
+  const A = SFAcct.A, u = A.user, fol = follows() || [];
+  const specs = S.cfgSpecs.specialties.filter(sp => S.index.specialties.find(x => x.id === sp.id));
+  if (!u) {
+    // first visit: start the "since last visit" clock for guests too
+    if (!LS.get("lastSeen", 0)) LS.set("lastSeen", Date.now());
+    view(`<h1>Your account</h1><p class="lead">Sign in to keep your followed specialties and the papers you have read, and get an email when there is something new. Free. Without an account, everything still works and is kept on this device only.</p>
+    ${A.error ? `<div class="box warn">${esc(A.error)}</div>` : ""}
+    <div class="box"><div class="actions"><button class="pri" id="a-google">Continue with Google</button></div>
+    <form id="a-form" class="row" style="margin-top:14px"><input id="a-email" type="email" required placeholder="Your email address" aria-label="Email address" style="flex:1;min-width:200px">
+    <button type="submit">Email me a sign-in link</button></form><p class="muted small">No password to remember. The link signs you in on this device.</p></div>
+    <p class="muted small">We store your email, the specialties you follow and the papers you read. Nothing else. You can delete the account and all its data at any time.</p>`, "account");
+    $("#a-google").onclick = async () => { try { await SFAcct.google(); } catch (e) { toast("Sign-in cancelled or failed"); } };
+    $("#a-form").onsubmit = async e => { e.preventDefault(); try { await SFAcct.emailLink($("#a-email").value.trim()); $("#a-form").innerHTML = "<p><b>Check your inbox.</b> We sent a sign-in link to " + esc($("#a-email").value) + ". Open it on this device.</p>"; } catch (er) { toast("Could not send the link: " + er.code); } };
+    return;
+  }
+  const nw = newPapers(), rl = SFAcct.readingList();
+  view(`<h1>Your account</h1><p class="muted">Signed in as <b>${esc(u.email || "")}</b>. <button id="a-out">Sign out</button></p>
+  <h2>Preferences</h2><div class="box"><p class="small muted">Followed specialties are used on your home page and for notifications.</p>
+  ${specs.map(sp => `<label class="chk"><input type="checkbox" data-sp="${sp.id}" ${fol.includes(sp.id) ? "checked" : ""}> ${esc(sp.name)}</label>`).join("<br>")}
+  ${S.cfg.features.emailDigest ? `<p><label class="chk"><input type="checkbox" id="a-mail" ${A.doc.notifyEmail !== false ? "checked" : ""}> Email me when there are new papers in these specialties (only when there is something new)</label></p>` : '<p class="muted small">You will see a number on the Account link when there are new papers in these specialties since your last visit.</p>'}</div>
+  <h2>New since your last visit</h2>
+  ${nw.length ? `<div>${nw.slice(0, 15).map(cardHTML).join("")}</div><p><button id="a-seen">Mark all as seen</button></p>` : '<p class="muted">Nothing new in the specialties you follow.</p>'}
+  <h2>Papers you have read</h2><div id="a-rl">
+  ${rl.length ? rl.map(r => `<div class="card"><div class="meta">${esc(r.journal)} · ${fdate(r.date)} · ${esc(r.status)}</div><h3><a href="#/a/${esc(r.key)}/${r.pmid}">${esc(r.title)}</a></h3>
+   <div class="actions"><button data-st="${r.pmid}" data-to="${r.status === "read" ? "unread" : "read"}">Mark ${r.status === "read" ? "unread" : "read"}</button><button data-rm="${r.pmid}">Remove</button></div></div>`).join("") : '<p class="muted">Papers you open appear here, on every device you sign in on.</p>'}</div>
+  <h2>Delete account</h2><p class="muted small">Removes your email, preferences and reading list for good.</p><button id="a-del">Delete my account and data</button>`, "account");
+  bindCards($("#main"));
+  $("#a-out").onclick = () => SFAcct.out();
+  $$("[data-sp]").forEach(c => c.onchange = async () => { const l = $$("[data-sp]").filter(x => x.checked).map(x => x.dataset.sp); LS.set("follow", l); await SFAcct.setFollows(l); newCount(); toast("Saved"); });
+  if ($("#a-mail")) $("#a-mail").onchange = async e => { await SFAcct.setNotify(e.target.checked); toast(e.target.checked ? "Email notifications on" : "Email notifications off"); };
+  if ($("#a-seen")) $("#a-seen").onclick = async () => { await markSeen(); accountPage(); };
+  $("#a-rl").onclick = async e => { const t = e.target; if (t.dataset.rm) { await SFAcct.unmark(t.dataset.rm); } if (t.dataset.st) { const r = SFAcct.readingList().find(x => x.pmid === t.dataset.st); if (r) await SFAcct.mark({ pmid: r.pmid, title: r.title, journal_abbr: r.journal, date: r.date }, r.key, t.dataset.to); } };
+  $("#a-del").onclick = async () => { if (!confirm("Delete your account and all its data?")) return; try { await SFAcct.del(); toast("Account deleted"); location.hash = "#/"; } catch (e) { toast("Please sign in again, then retry (security requirement)."); } };
+}
+
 /* ---------- router ---------- */
 async function route() {
   const h = location.hash.replace(/^#/, "") || "/";
@@ -588,6 +648,7 @@ async function route() {
     else if (p[0] === "compare") await comparePage();
     else if (p[0] === "slides") await slidesPage();
     else if (p[0] === "library") await libraryPage();
+    else if (p[0] === "account") await accountPage();
     else if (p[0] === "about") aboutPage();
     else notFound();
   } catch (e) { console.error(e); view(`<h1>Something went wrong</h1><p class="muted">${esc(e.message)}</p><p><a href="#/">Go home</a></p>`, "home"); }
@@ -608,6 +669,7 @@ async function boot() {
     $("#foot-updated").textContent = "Data last updated " + fupdated(S.index.updated) + ". Source: PubMed.";
     $("#top-search").onsubmit = e => { e.preventDefault(); location.hash = "#/search?q=" + encodeURIComponent($("#q").value); };
     window.addEventListener("hashchange", route);
+    if (S.cfg.features.accounts && S.cfg.firebase) await startAccounts();
     badges(); await route();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   } catch (e) {

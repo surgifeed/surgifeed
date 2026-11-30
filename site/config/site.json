@@ -26,7 +26,9 @@
     "summaries": true,
     "slides": true,
     "offline": true,
-    "fulltext": true
+    "fulltext": true,
+    "accounts": true,
+    "emailDigest": false
   },
   "ai": {
     "endpoint": "",
@@ -34,5 +36,13 @@
   },
   "max_compare": 3,
   "max_slides_papers": 6,
-  "repo_url": "https://github.com/surgifeed/surgifeed"
+  "repo_url": "https://github.com/surgifeed/surgifeed",
+  "firebase": {
+    "apiKey": "AIzaSyBRhK82SpQYfvjeHABNllh3MWhGrsQVaLc",
+    "authDomain": "surgifeed-uk.firebaseapp.com",
+    "projectId": "surgifeed-uk",
+    "storageBucket": "surgifeed-uk.firebasestorage.app",
+    "messagingSenderId": "788302013198",
+    "appId": "1:788302013198:web:333f7767a677ad39ff2d5f"
+  }
 }

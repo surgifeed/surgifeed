@@ -208,6 +208,13 @@ def main():
                                      "description": s.get("description", ""), "journals": len(jl), "papers": len(feed)})
     index["papers_total"] = len(search)
     json.dump(index, open(os.path.join(OUT, "index.json"), "w"), ensure_ascii=False, indent=1)
+    # "ad" = the day this paper first appeared on the site (drives the "new since your last visit" bell)
+    prev_path = os.path.join(OUT, "search.json"); prev = {}
+    try: prev = {e["p"]: e for e in json.load(open(prev_path))}
+    except Exception: pass
+    today = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    for pm, e in search.items():
+        e["ad"] = prev[pm].get("ad", "2000-01-01T00:00:00Z") if pm in prev else (today if prev else "2000-01-01T00:00:00Z")
     json.dump(sorted(search.values(), key=lambda e: e["d"], reverse=True), open(os.path.join(OUT, "search.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("done: %d journals, %d papers, %d failures" % (len(units), len(search), fails))
     sys.exit(1 if fails and fails == len(units) else 0)

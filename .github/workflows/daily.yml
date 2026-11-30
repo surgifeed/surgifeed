@@ -20,11 +20,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - name: Remember yesterday's paper list
+        if: github.event_name != 'push'
+        run: cp site/data/search.json /tmp/prev-search.json || true
       - name: Pull latest papers from PubMed
         if: github.event_name != 'push'
         env:
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
         run: python3 scripts/pull.py
+      - name: Email digest (only users with something new, only to them)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          FIREBASE_BOT_PASSWORD: ${{ secrets.FIREBASE_BOT_PASSWORD }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDER_EMAIL: ${{ vars.SENDER_EMAIL }}
+        run: |
+          if [ -n "$BREVO_API_KEY" ] && [ -n "$FIREBASE_BOT_PASSWORD" ] && [ -n "$SENDER_EMAIL" ]; then python3 scripts/digest.py --prev /tmp/prev-search.json; else echo "digest not configured; skipped"; fi
       - name: Save new data
         if: github.event_name != 'push'
         run: |
