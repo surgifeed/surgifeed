@@ -1,0 +1,14 @@
+{
+ "updated": "2026-11-30T17:27:20Z",
+ "specialties": [
+  {
+   "id": "colorectal",
+   "name": "Colorectal surgery",
+   "short": "Colorectal",
+   "description": "Colon, rectum, anus and inflammatory bowel disease surgery.",
+   "journals": 12,
+   "papers": 240
+  }
+ ],
+ "papers_total": 240
+}

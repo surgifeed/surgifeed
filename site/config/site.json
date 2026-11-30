@@ -1,0 +1,38 @@
+{
+  "_help": "EDIT ME. Site name, texts and colours. Colours change the whole look. Set ai.endpoint to a URL to switch on AI summaries (see manual). Leave empty to keep the free no-AI mode.",
+  "name": "SurgiFeed UK",
+  "tagline": "The latest surgical research, one tap away.",
+  "audience": "Built for UK surgical trainees (ST3 to ST8) and new consultants.",
+  "language": "en",
+  "contact_email": "",
+  "owner_name": "The SurgiFeed team",
+  "about": [
+    "SurgiFeed UK is a free education and service project. It lists the newest papers from the main surgical journals for each specialty, pulled every day from PubMed.",
+    "Every paper links to its source. Abstracts come from PubMed. Full text is shown inside the site only when the paper has an open licence (for example CC BY), taken from Europe PMC. Otherwise the button opens the journal site.",
+    "Being indexed in PubMed does not mean a paper is good. Read critically."
+  ],
+  "funding": "No funding. No advertising. No conflicts of interest declared.",
+  "disclaimer": "For education only. Not medical advice. Summaries and slides are made from abstracts and open-licence text and may contain errors. Always check the original paper and use clinical judgement.",
+  "theme": {
+    "navy": "#14274a",
+    "teal": "#2a7f8e",
+    "background": "#faf8f4",
+    "text": "#1b2433",
+    "muted": "#5f6b7d",
+    "hairline": "#dcd8cf"
+  },
+  "features": {
+    "compare": true,
+    "summaries": true,
+    "slides": true,
+    "offline": true,
+    "fulltext": true
+  },
+  "ai": {
+    "endpoint": "",
+    "daily_cap_per_user": 10
+  },
+  "max_compare": 3,
+  "max_slides_papers": 6,
+  "repo_url": "https://github.com/surgifeed/surgifeed"
+}
