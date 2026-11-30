@@ -192,7 +192,7 @@
           "general": true
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "breast",
@@ -256,7 +256,7 @@
           "general": true
         }
       ],
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "egs",
@@ -328,7 +328,7 @@
           "pubmed": "Emerg Med J"
         }
       ],
-      "enabled": false
+      "enabled": true
     }
   ]
 }
