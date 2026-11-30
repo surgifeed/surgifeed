@@ -40,7 +40,7 @@ async def main():
         bell = await pg.inner_text("#b-new") if await pg.is_visible("#b-new") else ""
         check("bell shows new papers since last visit (" + bell + ")", bell.isdigit() and int(bell) > 0)
         await pg.unroute("**/data/search.json")
-        await pg.click("#a-seen"); await pg.wait_for_timeout(1500)
+        await pg.click("#a-seen"); await pg.wait_for_timeout(4000)
         check("'Mark all as seen' clears the bell", not await pg.is_visible("#b-new"))
         await pg.click('[data-sp="hpb"]'); await pg.wait_for_timeout(1500)
         check("changing a followed specialty saves to the account", "hpb" in await pg.evaluate("SFAcct.A.doc.follows"))

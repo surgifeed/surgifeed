@@ -20,6 +20,12 @@ The daily update keeps working unchanged.
 2. The daily data refresh still runs in GitHub Actions. Add a last step to the workflow that uploads `site/` to your host (FTP/rsync/host API), or point the host at the repo so it redeploys on each data commit.
 3. No server code, database or special settings are needed. Serve over HTTPS (needed for offline mode and "install as app").
 
+## Accounts (Firebase)
+Accounts use the Firebase project `surgifeed-uk` (free Spark plan, owner Google account 13kejo11). After you change the domain, add the new domain in Firebase console > Authentication > Settings > Authorized domains, or sign-in will fail on it. The web config (public by design) is in `site/config/site.json` under `firebase`. Security rules limit each user to their own data. To remove accounts, set `features.accounts` to false.
+
+## Email digest (built, switched off)
+`scripts/digest.py` runs in the daily Action. It emails each opted-in user only the new papers in specialties they follow, only to that user, and nothing when there is nothing new. To switch it on: a Brevo account (free plan, needs a real postal address for the email footer), secret `BREVO_API_KEY`, repository variable `SENDER_EMAIL` (verified sender in Brevo), then set `features.emailDigest` to true. For good delivery use a sender on your own domain with SPF/DKIM set up in Brevo; a Gmail sender can land in spam.
+
 ## After moving
 - Edit `site/config/site.json`: set `repo_url` and any texts that mention the old address.
 - If you keep using the service worker, bump `VERSION` in `site/sw.js` once so phones fetch the new files.

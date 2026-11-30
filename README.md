@@ -15,5 +15,8 @@ Run locally: `cd site && python3 -m http.server 8000`, open http://localhost:800
 Pull data locally: `python3 scripts/pull.py` (add `--only colorectal` for one specialty, `--resume` to skip fresh journals)
 Test: `pip install playwright && python3 -m playwright install chromium && python3 tests/e2e.py http://localhost:8000/`
 
+## Accounts and notifications
+Optional sign-in (Google or email link) via Firebase. Saves followed specialties and reading list across devices. A number on the Account link shows new papers in followed specialties since the last visit (works for guests too). Email digest code is in `scripts/digest.py` and is off until configured (see docs/MOVE-TO-PAID-HOSTING.md). Tests: `tests/accounts_test.py <url>`, `tests/rules_test.py`.
+
 ## Licences and sources
 Abstracts and metadata: PubMed (NCBI E-utilities). Open access flags and licence: Europe PMC. Full text is shown on the site only for papers with a Creative Commons style licence, fetched from PubMed Central. Slides use pptxgenjs (MIT, vendored in `site/vendor`).
