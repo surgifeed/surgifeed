@@ -1,52 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SurgiFeed UK</title>
-<meta name="description" content="The latest surgical research for UK trainees.">
-<meta name="theme-color" content="#14274a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="#/" id="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand-name">SurgiFeed UK</span></a>
-    <form class="top-search" id="top-search" role="search" autocomplete="off">
-      <input id="q" type="search" placeholder="Search papers, journals, authors" aria-label="Search">
-      <button type="submit" aria-label="Search">Search</button>
-    </form>
-    <nav class="top-nav" aria-label="Main">
-      <a href="#/" data-nav="home">Home</a>
-      <a href="#/compare" data-nav="compare">Compare <span class="badge" id="b-compare" hidden></span></a>
-      <a href="#/slides" data-nav="slides">Slides <span class="badge" id="b-slides" hidden></span></a>
-      <a href="#/library" data-nav="library">Library <span class="badge" id="b-library" hidden></span></a>
-      <a href="#/about" data-nav="about">About</a>
-      <a href="#/account" data-nav="account" id="nav-acct" hidden>Account <span class="badge" id="b-new" hidden></span></a>
-    </nav>
-    <div class="bellwrap"><button class="bell" id="bell" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/></svg><span class="bbadge" id="bell-n" hidden>0</span></button>
-    <div class="bpanel" id="bpanel" hidden role="dialog" aria-label="New papers"></div></div>
-  </div>
-</header>
-<main id="main" class="wrap" tabindex="-1"><p class="muted pad">Loading…</p></main>
-<footer class="foot wrap">
-  <p id="foot-updated" class="muted small"></p>
-  <p class="muted small" id="foot-disc"></p>
-</footer>
-<nav class="bottom" aria-label="Main (mobile)">
-  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
-  <a href="#/search" data-nav="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg>Search</a>
-  <a href="#/compare" data-nav="compare"><svg viewBox="0 0 24 24"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg>Compare</a>
-  <a href="#/slides" data-nav="slides"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>Slides</a>
-  <a href="#/library" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</a>
-  <a href="#/account" data-nav="account" class="acct-m" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Account</a>
-</nav>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="vendor/pptxgen.bundle.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurgiFeed UK has moved</title><meta http-equiv="refresh" content="0;url=https://surgifeed.github.io/">
+<link rel="canonical" href="https://surgifeed.github.io/">
+<style>body{font-family:Arial,sans-serif;background:#faf8f4;color:#1b2433;max-width:480px;margin:18vh auto;padding:0 20px;text-align:center}a{color:#14274a;font-weight:bold}</style></head>
+<body><h1 style="font-family:Georgia,serif;color:#14274a">SurgiFeed UK has a new address</h1>
+<p>Taking you to <a href="https://surgifeed.github.io/">surgifeed.github.io</a>.</p>
+<script>
+if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
+if (window.caches) caches.keys().then(k => k.forEach(x => caches.delete(x)));
+location.replace("https://surgifeed.github.io/" + location.hash);
+</script></body></html>

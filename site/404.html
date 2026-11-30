@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurgiFeed UK has moved</title><meta http-equiv="refresh" content="0;url=https://surgifeed.github.io/">
+<link rel="canonical" href="https://surgifeed.github.io/">
+<style>body{font-family:Arial,sans-serif;background:#faf8f4;color:#1b2433;max-width:480px;margin:18vh auto;padding:0 20px;text-align:center}a{color:#14274a;font-weight:bold}</style></head>
+<body><h1 style="font-family:Georgia,serif;color:#14274a">SurgiFeed UK has a new address</h1>
+<p>Taking you to <a href="https://surgifeed.github.io/">surgifeed.github.io</a>.</p>
+<script>
+if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
+if (window.caches) caches.keys().then(k => k.forEach(x => caches.delete(x)));
+location.replace("https://surgifeed.github.io/" + location.hash);
+</script></body></html>
