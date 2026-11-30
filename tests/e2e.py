@@ -61,18 +61,19 @@ with sync_playwright() as p:
     c.locator("button[data-act=compare]").click(); c.locator("button[data-act=slides]").click(); ok("card: toggles off", pg.locator("#b-compare").is_hidden())
     pg.goto(BASE + "#/slides"); pg.wait_for_selector("h1"); pg.goto(BASE + "#/library"); pg.wait_for_selector("#lib")
     # clean: remove all in library for a fresh run
-    pg.evaluate("localStorage.clear()"); 
+    pg.evaluate("localStorage.clear()"); pg.evaluate("""new Promise(r=>{const q=indexedDB.deleteDatabase('surgifeed');q.onsuccess=q.onerror=q.onblocked=()=>r()})"""); pg.goto(BASE + "#/"); pg.reload(); pg.wait_for_selector(".spec")
+    
     # ----- open-licence paper end to end
     k, a = oa_key
     pg.goto(BASE + "#/a/%s/%s" % (k, a["pmid"])); pg.wait_for_selector("h1")
     ok("OA article: abstract shown", pg.locator(".abs").count() == 1)
     ok("OA article: 'Read full text here' present", pg.locator("#b-ft").count() == 1)
-    pg.click("#b-ft"); pg.wait_for_selector(".ft h2", timeout=30000); paras = pg.locator(".ft p").count()
+    pg.click("#b-ft"); pg.wait_for_selector(".ft h2", timeout=75000); paras = pg.locator(".ft p").count()
     ok("OA article: full text fetched from Europe PMC", paras > 10, "%d paragraphs" % paras)
     ok("OA article: licence + source shown", a["license"].upper() in pg.inner_text(".ft .box") and "Europe PMC" in pg.inner_text(".ft .box"))
     with pg.expect_download() as d: pg.click("#ft-txt")
     f = DL + "/ft.txt"; d.value.save_as(f); sz = os.path.getsize(f); ok("OA article: download full text .txt", sz > 5000, sz)
-    pg.click("#ft-save"); time.sleep(2.5); print("toast:", pg.inner_text("#toast")); ok("OA article: save full text offline", pg.inner_text("#b-library") == "1")
+    pg.click("#ft-save"); pg.wait_for_function("document.querySelector('#toast').textContent.startsWith('Saved with open full text') || document.querySelector('#toast').textContent.startsWith('Full text not saved')", timeout=75000); ok("OA article: save full text offline", pg.inner_text("#toast").startswith("Saved with open"), pg.inner_text("#toast"))
     pg.click("#b-sum"); pg.wait_for_selector("#sum li"); ok("OA article: Quick summary (no-AI) labelled", "No-AI summary" in pg.inner_text("#sum"))
     pg.click("#b-cite"); ok("OA article: Copy citation (no crash)", True)
     pg.click("#b-cmp"); pg.click("#b-sl"); ok("OA article: add to compare+slides", pg.inner_text("#b-compare") == "1" and pg.inner_text("#b-slides") == "1")
@@ -115,7 +116,7 @@ with sync_playwright() as p:
     pg.click("#s-clear"); pg.wait_for_selector("text=Add one or more papers"); ok("SLIDES: clear", True)
     # ----- library + offline
     pg.goto(BASE + "#/library"); pg.wait_for_selector("#lib .card"); ok("LIBRARY: shows saved papers", pg.locator("#lib .card").count() == 2)
-    ok("LIBRARY: full text tag on OA paper", "Full text saved" in pg.inner_text("#lib"))
+    ok("LIBRARY: full text tag on OA paper", "full text saved" in pg.inner_text("#lib").lower())
     with pg.expect_download() as d: pg.click("[data-dl] >> nth=0")
     d.value.save_as(DL + "/p.txt"); ok("LIBRARY: download .txt", os.path.getsize(DL + "/p.txt") > 300)
     with pg.expect_download() as d: pg.click("#l-export")

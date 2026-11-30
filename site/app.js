@@ -118,6 +118,7 @@ async function savePaper(key, pmid, withFull) {
   const prev = await DB.get(pmid).catch(() => null);
   const rec = { pmid, key, article: a, savedAt: Date.now(), fulltext: prev && prev.fulltext || null };
   if (withFull) {
+    toast("Fetching and saving the open full text…");
     try { rec.fulltext = await fetchFullText(a); } catch (e) { toast("Full text not saved: " + e.message); }
   }
   await DB.put(rec); badges();
@@ -333,6 +334,11 @@ function structure(a) {
   }
   return o;
 }
+function bestResults(arr, n) {
+  const ss = sentences(arr.join(" ")).map(x => x.trim()).filter(Boolean);
+  const scored = ss.map((x, i) => ({ x, i, sc: (/\d/.test(x) ? 2 : 0) + (/(p\s*[<=>]|%|\bCI\b|odds|hazard|\bHR\b|\bOR\b|median|mean)/i.test(x) ? 2 : 0) + (/^(a total of|overall|in total)/i.test(x) ? 0 : 0) }));
+  return scored.sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i).map(o => o.x).join(" ");
+}
 function firstSentences(arr, n) { return sentences(arr.join(" ")).slice(0, n).join(" ").trim(); }
 function sampleSize(a) {
   const t = absText(a);
@@ -351,7 +357,7 @@ function designOf(a) {
 function summaryHTML(a) {
   const s = structure(a);
   const row = (l, arr, n) => arr.length ? `<li><b>${l}:</b> ${esc(firstSentences(arr, n))}</li>` : "";
-  const body = row("Background", s.background, 2) + row("Methods", s.methods, 2) + row("Results", s.results, 3) + row("Conclusion", s.conclusion, 2);
+  const body = row("Background", s.background, 2) + row("Methods", s.methods, 2) + (s.results.length ? `<li><b>Results:</b> ${esc(bestResults(s.results, 3))}</li>` : "") + row("Conclusion", s.conclusion, 2);
   return `<h2>Quick summary</h2><div class="box"><b>No-AI summary.</b> Built only from this paper's abstract, section by section. It adds nothing that is not in the abstract.</div>
   <ul>${body || "<li>No abstract available to summarise.</li>"}</ul>
   <ul class="small muted"><li>Study design: ${esc(designOf(a))}</li><li>Sample: ${esc(sampleSize(a))}</li></ul>
@@ -392,7 +398,7 @@ async function comparePage() {
     ["Design (from abstract)", a => esc(designOf(a))],
     ["Sample size", a => esc(sampleSize(a))],
     ["Access", a => a.fulltext_ok ? "Open licence (" + esc(a.license.toUpperCase()) + "), full text on this site" : a.oa ? "Free to read, no open licence" : "Subscription"],
-    ["Key result", a => esc(firstSentences(structure(a).results, 2) || "not stated in abstract")],
+    ["Key result", a => esc(bestResults(structure(a).results, 2) || "not stated in abstract")],
     ["Conclusion", a => esc(firstSentences(structure(a).conclusion, 2) || "not stated in abstract")],
     ["Source", a => `<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/">PubMed ${a.pmid}</a>`]
   ];
@@ -433,7 +439,7 @@ function buildOutline(arts, style, length, title) {
   slides.push({ title: title || (arts.length === 1 ? arts[0].title : "Evidence review: " + arts.length + " papers"), bullets: arts.map(a => cite(a)), kind: "title" });
   if (style === "evidence" || arts.length > 1) {
     slides.push({ title: "Papers reviewed", bullets: arts.map(a => `${a.title} (${a.journal_abbr || a.journal}, ${(a.date || "").slice(0, 4)}; ${designOf(a)}; ${sampleSize(a)})`) });
-    slides.push({ title: "Key results", bullets: arts.map(a => `${authorsShort(a.authors, 1)} ${(a.date || "").slice(0, 4)}: ${firstSentences(structure(a).results, 1) || "results not stated in abstract"}`) });
+    slides.push({ title: "Key results", bullets: arts.map(a => `${authorsShort(a.authors, 1)} ${(a.date || "").slice(0, 4)}: ${bestResults(structure(a).results, 1) || "results not stated in abstract"}`) });
     slides.push({ title: "Conclusions of the authors", bullets: arts.map(a => `${authorsShort(a.authors, 1)} ${(a.date || "").slice(0, 4)}: ${firstSentences(structure(a).conclusion, 1) || "conclusion not stated in abstract"}`) });
     slides.push({ title: "Limits of this summary", bullets: ["Made from PubMed abstracts only.", "Check each original paper before changing practice.", "Study types differ: " + [...new Set(arts.map(designOf))].join("; ")] });
   } else {
