@@ -123,7 +123,8 @@ async function savePaper(key, pmid, withFull) {
   await DB.put(rec); badges();
   toast(rec.fulltext && withFull ? "Saved with open full text" : "Saved for offline reading");
 }
-function bindCards(root) {
+function bindCards() {
+  const root = $("#main"); if (root._bound) return; root._bound = true;
   root.addEventListener("click", async ev => {
     const b = ev.target.closest("button[data-act]"); if (!b) return;
     const card = b.closest(".card"); const pmid = card.dataset.pmid, key = card.dataset.key;
@@ -270,8 +271,13 @@ async function articlePage(key, pmid) {
 /* ---------- full text (Europe PMC, open licence only) ---------- */
 async function fetchFullText(a) {
   if (!a.fulltext_ok || !a.pmcid) throw new Error("no open licence for this paper");
-  const r = await fetch(EPMC + a.pmcid + "/fullTextXML");
-  if (!r.ok) throw new Error("Europe PMC returned " + r.status);
+  let r, tries = 0;
+  while (true) {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 25000);
+    try { r = await fetch(EPMC + a.pmcid + "/fullTextXML", { signal: ac.signal }); clearTimeout(tm); if (r.ok || r.status < 500) break; } catch (e) { clearTimeout(tm); if (tries >= 1) throw new Error("Europe PMC is not answering right now. Try again in a minute."); }
+    if (++tries > 1) break;
+  }
+  if (!r || !r.ok) throw new Error("Europe PMC returned " + (r ? r.status : "no answer"));
   const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
   const lic = $$("license", xml).map(l => (l.getAttribute("xlink:href") || l.getAttribute("href") || "") + " " + l.textContent).join(" ").toLowerCase();
   const ok = /creativecommons|\bcc[ -]by|\bcc0|public domain/.test(lic) || /^cc/.test(a.license || "");
