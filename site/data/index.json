@@ -1,6 +1,14 @@
 {
- "updated": "2026-11-30T17:41:58Z",
+ "updated": "2026-11-30T17:53:11Z",
  "specialties": [
+  {
+   "id": "upper-gi",
+   "name": "Upper GI & bariatric",
+   "short": "Upper GI",
+   "description": "Oesophagus, stomach and bariatric surgery.",
+   "journals": 11,
+   "papers": 220
+  },
   {
    "id": "colorectal",
    "name": "Colorectal surgery",
@@ -8,7 +16,31 @@
    "description": "Colon, rectum, anus and inflammatory bowel disease surgery.",
    "journals": 12,
    "papers": 240
+  },
+  {
+   "id": "hpb",
+   "name": "HPB surgery",
+   "short": "HPB",
+   "description": "Hepato-pancreato-biliary surgery: liver, pancreas, bile ducts and transplant.",
+   "journals": 13,
+   "papers": 260
+  },
+  {
+   "id": "breast",
+   "name": "Breast surgery",
+   "short": "Breast",
+   "description": "Breast cancer surgery, oncoplastic and reconstructive breast surgery.",
+   "journals": 12,
+   "papers": 240
+  },
+  {
+   "id": "egs",
+   "name": "Emergency general surgery & trauma",
+   "short": "EGS & Trauma",
+   "description": "Emergency laparotomy, acute abdomen, trauma and burns.",
+   "journals": 14,
+   "papers": 280
   }
  ],
- "papers_total": 240
+ "papers_total": 1139
 }
