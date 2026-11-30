@@ -25,7 +25,12 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e))); pg.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
     pg.goto(BASE); pg.wait_for_selector(".spec")
     ok("home loads, specialty cards", pg.locator(".spec").count() == 5, pg.locator(".spec").count())
-    ok("only colorectal is enabled (others 'Coming soon')", pg.locator("a.spec").count() == 1 and pg.locator(".spec.soon").count() == 4)
+    ok("all five specialties enabled (no 'Coming soon')", pg.locator("a.spec").count() == 5 and pg.locator(".spec.soon").count() == 0)
+    hrefs = [a.get_attribute("href") for a in pg.locator("a.spec").all()]
+    for h in hrefs:
+        pg.goto(BASE.rstrip("/") + "/" + h.lstrip("./")); pg.wait_for_selector(".card", timeout=15000)
+        ok("specialty page loads with papers: " + h, pg.locator(".card").count() >= 10, pg.locator(".card").count())
+    pg.goto(BASE); pg.wait_for_selector(".spec")
     ok("home feed shows 12 latest", pg.locator("#feed .card").count() == 12)
     # site search box (header)
     pg.fill("#q", "rectal cancer"); pg.press("#q", "Enter"); pg.wait_for_selector("#res .card")
