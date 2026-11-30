@@ -70,7 +70,7 @@ with sync_playwright() as p:
     ok("OA article: 'Read full text here' present", pg.locator("#b-ft").count() == 1)
     pg.click("#b-ft"); pg.wait_for_selector(".ft h2", timeout=75000); paras = pg.locator(".ft p").count()
     ok("OA article: full text fetched from Europe PMC", paras > 10, "%d paragraphs" % paras)
-    ok("OA article: licence + source shown", a["license"].upper() in pg.inner_text(".ft .box") and "Europe PMC" in pg.inner_text(".ft .box"))
+    ok("OA article: licence + source shown", a["license"].upper() in pg.inner_text(".ft .box") and "PubMed Central" in pg.inner_text(".ft .box"))
     with pg.expect_download() as d: pg.click("#ft-txt")
     f = DL + "/ft.txt"; d.value.save_as(f); sz = os.path.getsize(f); ok("OA article: download full text .txt", sz > 5000, sz)
     pg.click("#ft-save"); pg.wait_for_function("document.querySelector('#toast').textContent.startsWith('Saved with open full text') || document.querySelector('#toast').textContent.startsWith('Full text not saved')", timeout=75000); ok("OA article: save full text offline", pg.inner_text("#toast").startswith("Saved with open"), pg.inner_text("#toast"))

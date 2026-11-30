@@ -117,7 +117,8 @@ async function savePaper(key, pmid, withFull) {
   if (!a) { toast("Could not load this paper."); return; }
   const prev = await DB.get(pmid).catch(() => null);
   const rec = { pmid, key, article: a, savedAt: Date.now(), fulltext: prev && prev.fulltext || null };
-  if (withFull) {
+  if (withFull && S.lastFT && S.lastFT.pmid === pmid) rec.fulltext = S.lastFT.ft;
+  else if (withFull) {
     toast("Fetching and saving the open full text…");
     try { rec.fulltext = await fetchFullText(a); } catch (e) { toast("Full text not saved: " + e.message); }
   }
@@ -272,14 +273,22 @@ async function articlePage(key, pmid) {
 /* ---------- full text (Europe PMC, open licence only) ---------- */
 async function fetchFullText(a) {
   if (!a.fulltext_ok || !a.pmcid) throw new Error("no open licence for this paper");
-  let r, tries = 0;
-  while (true) {
-    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 25000);
-    try { r = await fetch(EPMC + a.pmcid + "/fullTextXML", { signal: ac.signal }); clearTimeout(tm); if (r.ok || r.status < 500) break; } catch (e) { clearTimeout(tm); if (tries >= 1) throw new Error("Europe PMC is not answering right now. Try again in a minute."); }
-    if (++tries > 1) break;
+  const sources = [
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&retmode=xml&tool=surgifeed&id=" + a.pmcid,
+    EPMC + a.pmcid + "/fullTextXML"
+  ];
+  let xml = null, lastErr = "no answer";
+  for (const u of sources) {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 15000);
+    try {
+      const r = await fetch(u, { signal: ac.signal }); clearTimeout(tm);
+      if (!r.ok) { lastErr = "service returned " + r.status; continue; }
+      const d = new DOMParser().parseFromString(await r.text(), "text/xml");
+      if (d.querySelector("parsererror") || !d.querySelector("body")) { lastErr = "full text not available from this service"; continue; }
+      xml = d; break;
+    } catch (e) { clearTimeout(tm); lastErr = "the service is not answering right now"; }
   }
-  if (!r || !r.ok) throw new Error("Europe PMC returned " + (r ? r.status : "no answer"));
-  const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
+  if (!xml) throw new Error(lastErr + ". Try again in a minute.");
   const lic = $$("license", xml).map(l => (l.getAttribute("xlink:href") || l.getAttribute("href") || "") + " " + l.textContent).join(" ").toLowerCase();
   const ok = /creativecommons|\bcc[ -]by|\bcc0|public domain/.test(lic) || /^cc/.test(a.license || "");
   if (!ok) throw new Error("open licence not confirmed in the full text file");
@@ -299,14 +308,15 @@ async function fetchFullText(a) {
   walk(body, 0);
   const text = out.filter(o => o.x).length;
   if (!text) throw new Error("full text was empty");
-  return { blocks: out.filter(o => o.x), license: a.license, pmcid: a.pmcid, fetchedAt: Date.now(), source: "https://europepmc.org/article/PMC/" + a.pmcid };
+  return { blocks: out.filter(o => o.x), license: a.license, pmcid: a.pmcid, fetchedAt: Date.now(), source: "https://pmc.ncbi.nlm.nih.gov/articles/" + a.pmcid + "/" };
 }
 async function showFullText(a, saved) {
-  const box = $("#ft"); box.innerHTML = '<p class="muted">Fetching open full text from Europe PMC…</p>';
+  const box = $("#ft"); box.innerHTML = '<p class="muted">Fetching open full text from PubMed Central…</p>';
   let ft = saved;
   try { if (!ft) ft = await fetchFullText(a); } catch (e) { box.innerHTML = `<div class="box warn">Full text could not be shown (${esc(e.message)}). <a target="_blank" rel="noopener" href="${esc(jurl(a))}">Open the journal site</a>.</div>`; return; }
+  S.lastFT = { pmid: a.pmid, ft };
   box.innerHTML = `<div class="ft"><h2>Full text</h2>
-    <div class="box">Open licence <b>${esc((ft.license || "").toUpperCase())}</b>. Source: <a target="_blank" rel="noopener" href="${esc(ft.source)}">Europe PMC ${esc(ft.pmcid)}</a>. Authors: ${esc(authorsShort(a.authors, 6))}. Cite the original paper when you reuse it.
+    <div class="box">Open licence <b>${esc((ft.license || "").toUpperCase())}</b>. Source: <a target="_blank" rel="noopener" href="${esc(ft.source)}">PubMed Central ${esc(ft.pmcid)}</a>. Authors: ${esc(authorsShort(a.authors, 6))}. Cite the original paper when you reuse it.
     <div class="actions"><button id="ft-save">Save full text offline</button><button id="ft-txt">Download as text file</button></div></div>
     ${ft.blocks.map(b => b.t === "h" ? `<h2>${esc(b.x)}</h2>` : `<p>${esc(b.x)}</p>`).join("")}</div>`;
   $("#ft-save").onclick = () => savePaper(S.curKey, a.pmid, true);
@@ -558,7 +568,7 @@ function aboutPage() {
   view(`<h1>About ${esc(c.name)}</h1>${c.about.map(p => `<p>${esc(p)}</p>`).join("")}
   <h2>Who runs it</h2><p>${esc(c.owner_name)}.${c.contact_email ? ` Contact: <a href="mailto:${esc(c.contact_email)}">${esc(c.contact_email)}</a>.` : ""}</p>
   <h2>Funding and conflicts of interest</h2><p>${esc(c.funding)}</p>
-  <h2>Data and sources</h2><ul><li>Papers and abstracts: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> (NCBI E-utilities).</li><li>Open access status, licence and open full text: <a href="https://europepmc.org" target="_blank" rel="noopener">Europe PMC</a>.</li><li>Last data update: ${esc(fupdated(S.index.updated))}.</li><li>${S.index.papers_total} papers from ${S.index.specialties.reduce((a, s) => a + s.journals, 0)} journal lists.</li></ul>
+  <h2>Data and sources</h2><ul><li>Papers and abstracts: <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a> (NCBI E-utilities).</li><li>Open access status and licence: <a href="https://europepmc.org" target="_blank" rel="noopener">Europe PMC</a>. Open licence full text: <a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed Central</a>.</li><li>Last data update: ${esc(fupdated(S.index.updated))}.</li><li>${S.index.papers_total} papers from ${S.index.specialties.reduce((a, s) => a + s.journals, 0)} journal lists.</li></ul>
   <h2>Important</h2><p>${esc(c.disclaimer)}</p>
   <p class="muted small">Source code and how to edit this site: <a href="${esc(c.repo_url)}" target="_blank" rel="noopener">${esc(c.repo_url)}</a></p>`, "about");
 }
