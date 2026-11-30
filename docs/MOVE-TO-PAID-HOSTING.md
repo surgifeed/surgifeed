@@ -26,4 +26,4 @@ The daily update keeps working unchanged.
 - If you want an NCBI API key (more PubMed requests per second): create a free NCBI account, make a key, add it as the repo secret `NCBI_API_KEY`. Not required at the current volume (about 100 requests a day).
 
 ## AI summaries (optional, off by default)
-The site works fully without AI. To switch AI on later, deploy `worker/ai-proxy.js` as a Cloudflare Worker that holds an API key, then put its URL in `site/config/site.json` under `ai.endpoint`. Free-tier limits change often, so the no-AI summary stays as the fallback.
+The site works fully without AI. To switch AI on later, create a small proxy (for example a Cloudflare Worker) that holds the AI API key and answers a POST with the summary, then put its URL in `site/config/site.json` under `ai.endpoint`. Free-tier limits change often, so the no-AI summary stays as the fallback.

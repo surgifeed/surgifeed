@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
+@page{size:A4;margin:18mm}
+body{font-family:'Noto Sans Arabic','Noto Naskh Arabic',sans-serif;color:#1b2433;line-height:1.9;font-size:13.5px}
+h1{color:#14274a;font-size:30px;border-bottom:4px solid #2a7f8e;padding-bottom:8px}
+h2{color:#14274a;font-size:20px;margin-top:26px;border-right:6px solid #2a7f8e;padding-right:10px;page-break-after:avoid}
+h3{color:#2a7f8e;font-size:15px;margin-bottom:2px}
+code,pre{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:'DejaVu Sans Mono',monospace;background:#eef3f5;border-radius:4px;font-size:11.5px}
+pre{padding:8px;display:block;white-space:pre-wrap}code{padding:1px 4px}
+.box{background:#eef6f7;border:1px solid #2a7f8e;border-radius:6px;padding:8px 12px;margin:10px 0}
+.warn{background:#fff6e5;border-color:#d9a441}
+li{margin-bottom:4px}
+</style><body>
+<h1>دليل استخدام موقع SurgiFeed UK</h1>
+<p>الموقع ده فيه أحدث أبحاث الجراحة لكل تخصص، بيتحدّث لوحده كل يوم من PubMed. مفيش سيرفر ولا اشتراك ولا فلوس.</p>
+<div class="box"><b>رابط الموقع:</b> <code>https://surgifeed.github.io/surgifeed/</code><br><b>مكان الملفات (GitHub):</b> <code>https://github.com/surgifeed/surgifeed</code></div>
+
+<h2>١. الموقع بيعمل إيه؟</h2>
+<ul>
+<li><b>خمس تخصصات:</b> Colorectal، Upper GI والسمنة، HPB، الثدي (Breast)، والطوارئ والجراحة العامة (EGS). كل تخصص فيه مجلاته.</li>
+<li>كل مجلة ليها صفحة بأحدث أوراقها. ولو المجلة عامة (زي BJS) بنعرض بس الأوراق اللي ليها علاقة بالتخصص.</li>
+<li>كل ورقة ليها ملخص سريع، واقتباس (Citation)، ولينك المصدر.</li>
+</ul>
+
+<h2>٢. إزاي تستخدمه</h2>
+<h3>الصفحة الرئيسية</h3><p>اختار التخصص من الكروت. جوّه التخصص تقدر تفلتر (المجلة، التاريخ، نوع الدراسة) وتدوس «Show more» لأوراق أكتر، وتعمل «Follow» للتخصص عشان يفضل متابَع.</p>
+<h3>البحث (Search)</h3><p>اكتب أي كلمة في شريط البحث فوق، هيدوّر في كل الأوراق المحمّلة.</p>
+<h3>صفحة الورقة</h3><p>فيها الملخص السريع، زر Cite لنسخ الاقتباس، زر Share للمشاركة، ولينكات PubMed والمجلة.</p>
+<h3>المقارنة (Compare)</h3>
+<ol><li>اختار ورقتين أو أكتر بعلامة Compare.</li><li>افتح صفحة Compare: هتلاقي جدول بالفروقات (التصميم، عدد المرضى، النتائج).</li><li>فيه أزرار: تحميل CSV، نسخ، طباعة، ومسح الكل (Clear).</li></ol>
+<h3>الشرائح (Slides)</h3>
+<ol><li>اختار الأوراق اللي عايزها واضغط Slides.</li><li>هتشوف مخطط (Outline) تقدر تعدّل فيه الكلام.</li><li>اضغط تحميل .pptx، وافتحه في PowerPoint أو Google Slides. كل شريحة فيها المصدر، وآخر شريحة مكتوب فيها «Source: PubMed abstracts».</li></ol>
+<h3>المكتبة بدون إنترنت (Offline)</h3><p>اضغط «Save offline» على أي ورقة، وهتلاقيها في صفحة Library حتى لو النت قاطع. تقدر كمان تثبّت الموقع كتطبيق على الموبايل (Add to Home Screen).</p>
+<h3>النص الكامل (Full text)</h3>
+<div class="box warn">النص الكامل بيظهر جوّه الموقع <b>بس</b> للأوراق اللي ليها رخصة مفتوحة (زي CC BY) من PubMed Central. الأوراق المدفوعة بتظهر ملخصها (Abstract) بس، وزر «Open journal site» بيفتح موقع المجلة. ده مقصود وقانوني، متغيّروش.</div>
+<p>أي ملخص أو شريحة متعملة من الـ Abstract بتكون مكتوب عليها إنها «abstract-only»، والتصدير بيحفظ الرخصة والمصدر.</p>
+
+<h2>٣. التحديث التلقائي</h2>
+<p>كل يوم الساعة 03:17 بتوقيت UTC (حوالي 5:17 الصبح بتوقيت القاهرة) GitHub بيشغّل ملف <code>daily.yml</code> اللي بيسحب الأوراق الجديدة وينشر الموقع. مش محتاج تعمل حاجة.</p>
+<p><b>تشغيل التحديث دلوقتي:</b> افتح الريبو ← تبويب <b>Actions</b> ← «Daily update» ← <b>Run workflow</b> ← Run. استنى حوالي 15 دقيقة.</p>
+
+<h2>٤. التعديل من غير مبرمج</h2>
+<p>كل حاجة في ملفين بس جوه فولدر <code>site/config</code>. افتح الملف على GitHub ← أيقونة القلم (Edit) ← عدّل ← <b>Commit changes</b>. الموقع بيتنشر لوحده في دقيقتين تقريباً.</p>
+<h3>أ) تغيير الاسم والألوان والنصوص: <code>site.json</code></h3>
+<p>فيه <code>name</code> و<code>tagline</code> و<code>about</code> وألوان <code>theme</code> (navy و teal). غيّر القيمة بين الأقواس بس، وخلّي الفواصل والأقواس زي ما هي.</p>
+<h3>ب) إيقاف أو تشغيل تخصص: <code>specialties.json</code></h3>
+<p>لكل تخصص السطر <code>"enabled": true</code>. خليه <code>false</code> عشان تخفيه.</p>
+<h3>ج) إضافة مجلة لتخصص</h3>
+<p>جوّه قايمة <code>journals</code> بتاعة التخصص، حط الكتلة دي (بعد فاصلة من اللي قبلها):</p>
+<pre>{ "name": "Colorectal Disease", "pubmed": "Colorectal Dis" }</pre>
+<p>الـ <code>name</code> هو الاسم اللي يظهر. الـ <code>pubmed</code> هو الاختصار الرسمي للمجلة في PubMed (دوّر على المجلة في NLM Catalog وخد «Title Abbreviation»). لو المجلة عامة (بتنشر في كل التخصصات) زوّد <code>"general": true</code> عشان يتفلتر بالموضوع.</p>
+<h3>د) إضافة تخصص جديد</h3>
+<p>انسخ تخصص موجود بالكامل داخل <code>specialties</code> والصقه بعده، وغيّر: <code>id</code> (حروف إنجليزي صغيرة بدون مسافات)، <code>name</code>، <code>short</code>، <code>description</code>، <code>topic</code> (كلمات البحث بين أقواس مع OR) وقايمة المجلات.</p>
+<div class="box warn"><b>مهم:</b> أي غلطة في الفواصل أو الأقواس بتوقّف الموقع. بعد أي تعديل شوف تبويب Actions: لو ظهرت علامة ✔ خضرا يبقى تمام. لو ❌ حمرا، ارجع للتعديل: اضغط History على الملف ← ارجع للنسخة القديمة (Revert). وبعد إضافة مجلة أو تخصص شغّل «Run workflow» عشان الأوراق تتسحب.</div>
+<h3>هـ) إعادة النشر (Redeploy)</h3>
+<p>بيحصل تلقائي مع كل تعديل. لو فشل مرة (أحياناً بيظهر «Found 0 artifact(s)») افتح الـ run الفاشل واضغط <b>Re-run all jobs</b>.</p>
+
+<h2>٥. نقل الموقع لدومين أو استضافة مدفوعة</h2>
+<p>الموقع ملفات ثابتة، فينفع على أي استضافة. الشرح الكامل بالإنجليزي في ملف <code>docs/MOVE-TO-PAID-HOSTING.md</code>. الخلاصة:</p>
+<ul>
+<li><b>أرخص حل:</b> اشتري دومين ← في GitHub: Settings ← Pages ← Custom domain ← اكتب الدومين ← ضيف سجلات DNS اللي هيقولهالك ← فعّل Enforce HTTPS.</li>
+<li><b>Cloudflare Pages (مجاني):</b> اربطه بالريبو، Build command فاضي، Output directory = <code>site</code>.</li>
+<li><b>استضافة عادية (cPanel وغيره):</b> ارفع محتوى فولدر <code>site</code> في الجذر. والتحديث اليومي يفضل شغال من GitHub.</li>
+</ul>
+
+<h2>٦. لو في مشكلة</h2>
+<ul>
+<li><b>مفيش أوراق جديدة:</b> شوف آخر تشغيل في Actions. لو أحمر اضغط Re-run. أحياناً Europe PMC بتبقى بطيئة والموقع بيكمّل من غيرها.</li>
+<li><b>مجلة صفحتها فاضية:</b> غالباً الاختصار <code>pubmed</code> غلط. صحّحه وشغّل Run workflow.</li>
+<li><b>الموقع مش بيتحدّث على الموبايل:</b> اقفل التطبيق وافتحه مرتين، أو امسح بيانات الموقع من إعدادات المتصفح.</li>
+<li><b>التوكن (مفتاح النشر):</b> الأتمتة بتشتغل من جوه GitHub ومش محتاجة مفتاح. لو حبيت تعدّل من الكمبيوتر هتحتاج Token جديد من Settings ← Developer settings.</li>
+</ul>
+
+<h2>٧. تنبيهات مهمة</h2>
+<ul>
+<li>الموقع للتعليم فقط، مش نصيحة طبية. الظهور في PubMed مش معناه إن الورقة كويسة، اقرأ بنقد.</li>
+<li>ملخصات الذكاء الاصطناعي مش متفعّلة حالياً. الملخص الحالي بيتعمل بقواعد من غير AI. لو عايز تفعّله بعدين: حط رابط في <code>ai.endpoint</code> في <code>site.json</code>.</li>
+</ul>
+</body></html>
