@@ -595,7 +595,29 @@ function newPapers() {
   if (!seen) return [];
   return S.search.filter(e => e.ad && Date.parse(e.ad) > seen && e.ad > "2001" && e.s.some(s => fol.includes(s)));
 }
-function newCount() { const n = newPapers().length; const el = $("#b-new"); if (el) { el.hidden = !n; el.textContent = n; } }
+function newCount() {
+  const list = newPapers(), n = list.length;
+  const el = $("#b-new"); if (el) { el.hidden = !n; el.textContent = n; }
+  const bn = $("#bell-n"); if (bn) { bn.hidden = !n; bn.textContent = n > 99 ? "99+" : n; }
+  const b = $("#bell"); if (b) b.setAttribute("aria-label", n ? n + " new papers" : "Notifications");
+  renderBell(list);
+}
+function renderBell(list) {
+  const p = $("#bpanel"); if (!p) return;
+  const fol = follows() || [];
+  let h = "<h4>" + (list.length ? list.length + " new paper" + (list.length > 1 ? "s" : "") + " in your topics" : "Notifications") + "</h4>";
+  if (!fol.length) h += '<p class="muted small">Follow a specialty to get alerts here when new papers are published. Open a specialty and press Follow.</p><div class="bf"><a class="btn" href="#/">Choose specialties</a></div>';
+  else if (!list.length) h += '<p class="muted small">You are all caught up. New papers in the specialties you follow will appear here.</p>';
+  else h += list.slice(0, 10).map(e => `<a class="bi" href="#/a/${esc(e.k)}/${e.p}"><b>${esc(e.t)}</b><span>${esc(e.j)} · ${fdate(e.d)}</span></a>`).join("") + (list.length > 10 ? `<p class="muted small">and ${list.length - 10} more</p>` : "") + '<div class="bf"><button id="bell-seen">Mark all as seen</button></div>';
+  p.innerHTML = h;
+}
+function bindBell() {
+  const b = $("#bell"), p = $("#bpanel"); if (!b || b._b) return; b._b = true;
+  const close = () => { p.hidden = true; b.setAttribute("aria-expanded", "false"); };
+  b.onclick = e => { e.stopPropagation(); const open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open)); };
+  p.onclick = async e => { e.stopPropagation(); if (e.target.closest("a.bi, a.btn")) close(); if (e.target.id === "bell-seen") { await markSeen(); close(); if (/^#\/account/.test(location.hash)) accountPage(); } };
+  document.addEventListener("click", close); document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+}
 async function markSeen() { const t = Date.now(); LS.set("lastSeen", t); if (window.SFAcct) await SFAcct.setSeen(t); newCount(); }
 async function accountPage() {
   if (!window.SFAcct) return view('<h1>Account</h1><p class="muted">Accounts are not available right now. Everything else works without signing in.</p>', "account");
@@ -669,8 +691,10 @@ async function boot() {
     $("#foot-updated").textContent = "Data last updated " + fupdated(S.index.updated) + ". Source: PubMed.";
     $("#top-search").onsubmit = e => { e.preventDefault(); location.hash = "#/search?q=" + encodeURIComponent($("#q").value); };
     window.addEventListener("hashchange", route);
+    if (!LS.get("lastSeen", 0)) LS.set("lastSeen", Date.now());
+    bindBell();
     if (S.cfg.features.accounts && S.cfg.firebase) await startAccounts();
-    badges(); await route();
+    newCount(); badges(); await route();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
   } catch (e) {
     console.error(e);
